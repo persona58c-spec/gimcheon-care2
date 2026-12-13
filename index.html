@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>김천노인요양원 | 자연 속에서 가족의 마음으로 모십니다</title>
+  <meta name="description" content="경상북도 김천시 대항면 황악로 위치. 2008년 설립 장기요양기관 김천노인요양원 공식 홈페이지입니다." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#F2F7F4',
+              100: '#E0ECE5',
+              200: '#C2DACD',
+              500: '#3D7458',
+              600: '#2D5A43',
+              700: '#234735',
+              800: '#1B3729',
+            },
+            warm: {
+              50: '#FAF9F6',
+              100: '#F3F0EA',
+              200: '#E6E0D6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAF9F6;
+      color: #1F2421;
+      overflow-x: hidden;
+    }
+    .leaflet-container {
+      font-family: 'Noto Sans KR', sans-serif;
+      z-index: 10;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* 모바일 하단 고정바 공간 확보 */
+    @media (max-width: 767px) {
+      body {
+        padding-bottom: 68px;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-100 selection:text-brand-800">
+
+  <!-- 상단 고정 네비게이션 -->
+  <header class="fixed top-0 left-0 right-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200/80 transition-all">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0 group">
+        <span class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm group-hover:bg-brand-700 transition-colors">
+          <i data-lucide="leaf" class="w-5 h-5"></i>
+        </span>
+        <div class="leading-tight">
+          <span class="block text-base sm:text-lg font-bold tracking-tight text-stone-900">김천노인요양원</span>
+          <span class="block text-[11px] font-medium text-stone-500 tracking-wide">SINCE 2008</span>
+        </div>
+      </a>
+
+      <!-- 데스크톱 메뉴 -->
+      <nav class="hidden md:flex items-center gap-7 text-[15px] font-medium text-stone-600" aria-label="주요 메뉴">
+        <a href="#about" class="hover:text-brand-600 transition-colors">요양원 소개</a>
+        <a href="#services" class="hover:text-brand-600 transition-colors">돌봄 서비스</a>
+        <a href="#facility" class="hover:text-brand-600 transition-colors">시설 안내</a>
+        <a href="#admission" class="hover:text-brand-600 transition-colors">입소 안내</a>
+        <a href="#location" class="hover:text-brand-600 transition-colors">오시는 길</a>
+      </nav>
+
+      <!-- 우측 액션 버튼 -->
+      <div class="hidden md:flex items-center gap-2.5 shrink-0">
+        <button id="openDeployGuideHeader" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 transition-colors">
+          <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+          <span>배포 가이드</span>
+        </button>
+        <a href="tel:054-436-6225" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition-colors">
+          <i data-lucide="phone" class="w-4 h-4"></i>
+          <span>054-436-6225</span>
+        </a>
+      </div>
+
+      <!-- 모바일 햄버거 버튼 -->
+      <button id="mobileMenuBtn" type="button" aria-label="메뉴 열기" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-stone-700 hover:bg-stone-100 transition-colors">
+        <i data-lucide="menu" id="menuIconOpen" class="w-6 h-6"></i>
+        <i data-lucide="x" id="menuIconClose" class="w-6 h-6 hidden"></i>
+      </button>
+    </div>
+
+    <!-- 모바일 드로어 메뉴 -->
+    <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-stone-200 shadow-lg">
+      <nav class="px-4 py-4 flex flex-col gap-1" aria-label="모바일 메뉴">
+        <a href="#about" class="mobile-nav-link px-4 py-3 rounded-xl text-base font-medium text-stone-700 hover:bg-brand-50 hover:text-brand-700">요양원 소개</a>
+        <a href="#services" class="mobile-nav-link px-4 py-3 rounded-xl text-base font-medium text-stone-700 hover:bg-brand-50 hover:text-brand-700">돌봄 서비스</a>
+        <a href="#facility" class="mobile-nav-link px-4 py-3 rounded-xl text-base font-medium text-stone-700 hover:bg-brand-50 hover:text-brand-700">시설 안내</a>
+        <a href="#admission" class="mobile-nav-link px-4 py-3 rounded-xl text-base font-medium text-stone-700 hover:bg-brand-50 hover:text-brand-700">입소 안내</a>
+        <a href="#location" class="mobile-nav-link px-4 py-3 rounded-xl text-base font-medium text-stone-700 hover:bg-brand-50 hover:text-brand-700">오시는 길</a>
+        <div class="mt-2 pt-3 border-t border-stone-100 flex flex-col gap-2">
+          <button id="openDeployGuideMobile" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            <span>GitHub 무료 배포 가이드</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="pt-16 sm:pt-20">
+    <!-- 메인 비디오 히어로 배너 -->
+    <section class="relative min-h-[78vh] sm:min-h-[84vh] flex items-center overflow-hidden bg-stone-900">
+      <!-- 기본 배경 이미지 (영상이 아직 없거나 로딩 중일 때 자동 표시) -->
+      <img
+        id="heroFallbackImg"
+        src="images/hero.jpg"
+        alt="김천노인요양원 전경"
+        class="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700"
+      />
+
+      <!-- 배너 영상: 동영상/홍보영상.mp4 (또는 같은 폴더의 홍보영상.mp4) 자동 재생 -->
+      <video
+        id="heroVideo"
+        autoplay
+        muted
+        loop
+        playsinline
+        class="hidden absolute inset-0 w-full h-full object-cover object-center"
+      ></video>
+
+      <!-- 가독성을 위한 부드러운 그라데이션 오버레이 -->
+      <div class="absolute inset-0 bg-gradient-to-b from-stone-950/60 via-stone-950/45 to-stone-950/75"></div>
+
+      <!-- 히어로 텍스트 콘텐츠 -->
+      <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28 w-full">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm font-medium mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>경북 김천시 대항면 · 2008년 설립 장기요양기관</span>
+          </div>
+          <h1 class="text-3xl sm:text-5xl lg:text-[54px] font-bold text-white leading-[1.24] tracking-tight mb-5">
+            맑은 자연 속에서<br />
+            가족의 마음으로 모십니다
+          </h1>
+          <p class="text-base sm:text-lg text-stone-200 leading-relaxed mb-8 max-w-xl font-light">
+            황악산과 직지사 인근의 고요한 자연환경 속에서 어르신 한 분 한 분의 존엄과 편안한 일상을 지키는 김천노인요양원입니다.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
+            <a href="#admission" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-brand-600 hover:bg-brand-500 text-white font-semibold text-base shadow-lg transition-all">
+              <span>입소 상담 신청</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+            <a href="tel:054-436-6225" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white font-semibold text-base transition-all">
+              <i data-lucide="phone-call" class="w-4 h-4"></i>
+              <span>전화 문의 054-436-6225</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 배너 동영상 미리보기 컨트롤 (사용자가 동영상 폴더 파일을 직접 테스트해볼 수 있음) -->
+      <div class="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 flex flex-wrap items-center justify-end gap-2">
+        <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/quicktime" class="hidden" />
+        <button id="toggleVideoPlayBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-stone-900/70 hover:bg-stone-900/90 backdrop-blur-md border border-white/20 text-white text-xs font-medium transition-colors">
+          <i data-lucide="pause" id="videoPauseIcon" class="w-3.5 h-3.5"></i>
+          <i data-lucide="play" id="videoPlayIcon" class="w-3.5 h-3.5 hidden"></i>
+          <span id="videoPlayLabel">일시정지</span>
+        </button>
+        <button id="resetVideoBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-stone-900/70 hover:bg-stone-900/90 backdrop-blur-md border border-white/20 text-white text-xs font-medium transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>기본 배경</span>
+        </button>
+        <button id="selectVideoBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-stone-900/70 hover:bg-stone-900/90 backdrop-blur-md border border-white/25 text-white text-xs font-medium shadow-sm transition-colors">
+          <i data-lucide="video" class="w-3.5 h-3.5 text-emerald-300"></i>
+          <span id="selectVideoLabel">홍보영상.mp4 불러와 미리보기</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 요양원 소개 (핵심 지표) -->
+    <section id="about" class="py-16 sm:py-24 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <div class="lg:col-span-5">
+          <span class="inline-block text-xs font-semibold tracking-widest uppercase text-brand-600 mb-3">ABOUT US</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 leading-snug mb-4">
+            오랜 시간 지켜온 신뢰,<br />
+            따뜻하고 안전한 어르신의 보금자리
+          </h2>
+          <p class="text-stone-600 leading-relaxed text-[15px] sm:text-base mb-6">
+            김천노인요양원은 2008년 6월 설립 이후 지역 어르신들의 건강한 노후와 가족의 안심을 위해 묵묵히 걸어왔습니다. 과도하게 크지 않은 정원 37명 규모의 아늑한 환경에서 어르신 개개인의 건강 상태와 생활 습관에 맞춘 세심한 돌봄을 제공합니다.
+          </p>
+          <a href="https://blog.naver.com/gimcheon_noin" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700 transition-colors">
+            <span>김천노인요양원 공식 블로그 소식 보기</span>
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+          </a>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-2 gap-4 sm:gap-5">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+              <i data-lucide="calendar-check" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs font-medium text-stone-500 mb-1">설립 지정일</p>
+            <p class="text-xl sm:text-2xl font-bold text-stone-900">2008. 06. 13</p>
+            <p class="text-xs sm:text-sm text-stone-500 mt-1.5">오랜 운영 경험과 안정적 돌봄</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs font-medium text-stone-500 mb-1">입소 정원</p>
+            <p class="text-xl sm:text-2xl font-bold text-stone-900">37명 규모</p>
+            <p class="text-xs sm:text-sm text-stone-500 mt-1.5">세심한 1:1 밀착 케어 환경</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs font-medium text-stone-500 mb-1">장기요양기관</p>
+            <p class="text-xl sm:text-2xl font-bold text-stone-900">공식 지정</p>
+            <p class="text-xs sm:text-sm text-stone-500 mt-1.5">기관번호 14715000009</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+              <i data-lucide="trees" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs font-medium text-stone-500 mb-1">자연 환경</p>
+            <p class="text-xl sm:text-2xl font-bold text-stone-900">황악산 자락</p>
+            <p class="text-xs sm:text-sm text-stone-500 mt-1.5">직지사 방면 쾌적한 입지</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 돌봄 서비스 (인터랙티브 탭) -->
+    <section id="services" class="py-16 sm:py-24 bg-warm-100/70 border-y border-stone-200/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+          <span class="inline-block text-xs font-semibold tracking-widest uppercase text-brand-600 mb-2.5">CARE SERVICES</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mb-3">어르신의 하루를 채우는 전문 돌봄</h2>
+          <p class="text-stone-600 text-sm sm:text-base">신체적 건강부터 정서적 안정까지 균형 잡힌 4대 케어 서비스를 운영합니다.</p>
+        </div>
+
+        <!-- 탭 버튼 -->
+        <div class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8" role="tablist" aria-label="돌봄 서비스 분류">
+          <button type="button" role="tab" data-service-tab="care" aria-selected="true" class="service-tab-btn px-4 sm:px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-brand-600 text-white shadow-sm">
+            24시간 생활돌봄
+          </button>
+          <button type="button" role="tab" data-service-tab="medical" aria-selected="false" class="service-tab-btn px-4 sm:px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-white text-stone-600 border border-stone-200 hover:border-brand-500 hover:text-brand-600">
+            건강·간호관리
+          </button>
+          <button type="button" role="tab" data-service-tab="program" aria-selected="false" class="service-tab-btn px-4 sm:px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-white text-stone-600 border border-stone-200 hover:border-brand-500 hover:text-brand-600">
+            재활·인지 프로그램
+          </button>
+          <button type="button" role="tab" data-service-tab="meal" aria-selected="false" class="service-tab-btn px-4 sm:px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-white text-stone-600 border border-stone-200 hover:border-brand-500 hover:text-brand-600">
+            맞춤 영양식단
+          </button>
+        </div>
+
+        <!-- 선택된 서비스 상세 카드 -->
+        <div id="serviceDetailCard" class="bg-white rounded-3xl p-6 sm:p-10 border border-stone-200/80 shadow-sm fade-in">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 시설 안내 갤러리 -->
+    <section id="facility" class="py-16 sm:py-24 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="inline-block text-xs font-semibold tracking-widest uppercase text-brand-600 mb-2.5">FACILITY</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">편안하고 청결한 생활 공간</h2>
+        </div>
+        <p class="text-sm text-stone-500">사진을 클릭하면 크게 보실 수 있습니다. (초안 예시 이미지 포함)</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <article class="group bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-md transition-all">
+          <button type="button" class="gallery-trigger block w-full text-left focus:outline-none" data-title="자연 친화적 외관 및 산책로" data-desc="황악산 자락의 맑은 공기를 마시며 안전하게 거닐 수 있는 완만한 정원 산책로입니다.">
+            <div class="aspect-[4/3] overflow-hidden bg-stone-100">
+              <img src="images/hero.jpg" alt="자연 친화적 외관 및 산책로" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            </div>
+            <div class="p-5">
+              <h3 class="font-bold text-stone-900 text-base mb-1.5">자연 친화적 외관 및 산책로</h3>
+              <p class="text-sm text-stone-600 leading-relaxed">직지사 방면의 고요한 자연 속에서 사계절의 변화를 느낄 수 있는 편안한 환경입니다.</p>
+            </div>
+          </button>
+        </article>
+
+        <article class="group bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-md transition-all">
+          <button type="button" class="gallery-trigger block w-full text-left focus:outline-none" data-title="햇살 가득한 휴게 라운지" data-desc="따뜻한 원목 톤과 넓은 채광창으로 어르신과 면회 가족이 편안히 담소를 나누는 공간입니다.">
+            <div class="aspect-[4/3] overflow-hidden bg-stone-100">
+              <img src="images/lounge.jpg" alt="햇살 가득한 휴게 라운지" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            </div>
+            <div class="p-5">
+              <h3 class="font-bold text-stone-900 text-base mb-1.5">햇살 가득한 휴게 라운지</h3>
+              <p class="text-sm text-stone-600 leading-relaxed">따뜻한 채광과 안전한 동선으로 어르신들이 편안하게 휴식하고 교류하는 공간입니다.</p>
+            </div>
+          </button>
+        </article>
+
+        <article class="group bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-md transition-all sm:col-span-2 lg:col-span-1">
+          <button type="button" class="gallery-trigger block w-full text-left focus:outline-none" data-title="맞춤형 재활 및 프로그램실" data-desc="신체 기능 유지와 인지 활성화를 위한 다양한 여가·재활 활동이 이루어지는 공간입니다.">
+            <div class="aspect-[4/3] overflow-hidden bg-stone-100">
+              <img src="images/wellness.jpg" alt="맞춤형 재활 및 프로그램실" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            </div>
+            <div class="p-5">
+              <h3 class="font-bold text-stone-900 text-base mb-1.5">맞춤형 재활·프로그램실</h3>
+              <p class="text-sm text-stone-600 leading-relaxed">관절 운동, 원예·미술 활동 등 어르신 눈높이에 맞춘 활기찬 일상을 지원합니다.</p>
+            </div>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- 입소 절차 및 상담 신청 -->
+    <section id="admission" class="py-16 sm:py-24 bg-warm-100/70 border-y border-stone-200/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <!-- 좌측: 입소 절차 -->
+          <div class="lg:col-span-6">
+            <span class="inline-block text-xs font-semibold tracking-widest uppercase text-brand-600 mb-2.5">ADMISSION</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-stone-900 mb-3">입소 절차 안내</h2>
+            <p class="text-stone-600 text-sm sm:text-base mb-8">
+              노인장기요양보험 1~5등급(시설급여 대상) 판정을 받으신 어르신이라면 간편하게 입소 상담을 진행하실 수 있습니다.
+            </p>
+
+            <ol class="space-y-4">
+              <li class="flex gap-4 bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
+                <span class="w-8 h-8 rounded-full bg-brand-600 text-white text-sm font-bold flex items-center justify-center shrink-0">1</span>
+                <div>
+                  <h3 class="font-bold text-stone-900 text-base mb-1">장기요양등급 신청 및 판정</h3>
+                  <p class="text-sm text-stone-600">국민건강보험공단에서 장기요양인정 신청 후 시설급여 판정을 받습니다.</p>
+                </div>
+              </li>
+              <li class="flex gap-4 bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
+                <span class="w-8 h-8 rounded-full bg-brand-600 text-white text-sm font-bold flex items-center justify-center shrink-0">2</span>
+                <div>
+                  <h3 class="font-bold text-stone-900 text-base mb-1">전화 및 방문 상담</h3>
+                  <p class="text-sm text-stone-600">대표전화(054-436-6225) 또는 온라인 상담으로 시설 라운딩과 입소 가능 여부를 안내받습니다.</p>
+                </div>
+              </li>
+              <li class="flex gap-4 bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
+                <span class="w-8 h-8 rounded-full bg-brand-600 text-white text-sm font-bold flex items-center justify-center shrink-0">3</span>
+                <div>
+                  <h3 class="font-bold text-stone-900 text-base mb-1">입소 서류 준비 및 계약</h3>
+                  <p class="text-sm text-stone-600">장기요양인정서, 표준장기요양이용계획서, 건강진단서 등 구비서류 확인 후 계약을 진행합니다.</p>
+                </div>
+              </li>
+              <li class="flex gap-4 bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
+                <span class="w-8 h-8 rounded-full bg-brand-600 text-white text-sm font-bold flex items-center justify-center shrink-0">4</span>
+                <div>
+                  <h3 class="font-bold text-stone-900 text-base mb-1">입소 및 개별 맞춤 케어 시작</h3>
+                  <p class="text-sm text-stone-600">어르신의 건강 상태와 기호를 반영한 1:1 돌봄 계획을 수립하여 편안한 적응을 돕습니다.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <!-- 우측: 입소 상담 폼 -->
+          <div class="lg:col-span-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/80 shadow-sm">
+              <div class="mb-6">
+                <h3 class="text-xl font-bold text-stone-900 mb-1.5">간편 입소·방문 상담 신청</h3>
+                <p class="text-sm text-stone-500">연락처를 남겨주시면 확인 후 친절하게 안내해 드립니다.</p>
+              </div>
+
+              <form id="consultForm" class="space-y-4" novalidate>
+                <div>
+                  <label for="guardianName" class="block text-sm font-semibold text-stone-700 mb-1.5">보호자 성함 <span class="text-rose-500">*</span></label>
+                  <input id="guardianName" name="guardianName" type="text" required placeholder="예: 홍길동" class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-stone-50/50 text-stone-900 text-sm focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none transition-all" />
+                </div>
+
+                <div>
+                  <label for="guardianPhone" class="block text-sm font-semibold text-stone-700 mb-1.5">연락처 <span class="text-rose-500">*</span></label>
+                  <input id="guardianPhone" name="guardianPhone" type="tel" required placeholder="예: 010-1234-5678" class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-stone-50/50 text-stone-900 text-sm focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none transition-all" />
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="careGrade" class="block text-sm font-semibold text-stone-700 mb-1.5">어르신 장기요양등급</label>
+                    <select id="careGrade" name="careGrade" class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-stone-50/50 text-stone-900 text-sm focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none transition-all">
+                      <option value="등급 확인 중 / 미신청">등급 확인 중 / 미신청</option>
+                      <option value="1등급">1등급</option>
+                      <option value="2등급">2등급</option>
+                      <option value="3등급 (시설급여)">3등급 (시설급여)</option>
+                      <option value="4등급 (시설급여)">4등급 (시설급여)</option>
+                      <option value="5등급 / 인지지원">5등급 / 인지지원</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="consultType" class="block text-sm font-semibold text-stone-700 mb-1.5">희망 상담 방식</label>
+                    <select id="consultType" name="consultType" class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-stone-50/50 text-stone-900 text-sm focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none transition-all">
+                      <option value="전화 상담">전화 상담</option>
+                      <option value="방문 상담 (시설 견학)">방문 상담 (시설 견학)</option>
+                      <option value="비용 및 서류 문의">비용 및 서류 문의</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="consultMessage" class="block text-sm font-semibold text-stone-700 mb-1.5">문의 내용</label>
+                  <textarea id="consultMessage" name="consultMessage" rows="3" placeholder="어르신 건강 상태나 궁금하신 점을 편하게 적어주세요." class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-stone-50/50 text-stone-900 text-sm focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none transition-all resize-none"></textarea>
+                </div>
+
+                <p id="formErrorMsg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 px-3.5 py-2.5 rounded-xl"></p>
+
+                <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-base shadow-sm transition-colors flex items-center justify-center gap-2">
+                  <span>상담 신청 내용 확인하기</span>
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+
+                <p class="text-[12px] text-stone-400 leading-relaxed text-center">
+                  빠른 상담이 필요하시면 대표전화 <a href="tel:054-436-6225" class="text-brand-600 font-semibold underline">054-436-6225</a>로 바로 연락해 주세요.
+                </p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 오시는 길 & 지도 -->
+    <section id="location" class="py-16 sm:py-24 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="mb-10">
+        <span class="inline-block text-xs font-semibold tracking-widest uppercase text-brand-600 mb-2.5">LOCATION</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">오시는 길</h2>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
+        <!-- 지도 영역 -->
+        <div class="lg:col-span-7 bg-white rounded-3xl overflow-hidden border border-stone-200/80 shadow-sm flex flex-col">
+          <div id="locationMap" class="w-full" style="height: 360px;"></div>
+          <div class="p-4 bg-stone-50 border-t border-stone-200/70 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs sm:text-sm font-medium text-stone-700">경상북도 김천시 대항면 황악로 1530-9</span>
+            <div class="flex items-center gap-2">
+              <a href="https://map.naver.com/p/search/%EA%B9%80%EC%B2%9C%EB%85%B8%EC%9D%B8%EC%9A%94%EC%96%91%EC%9B%90" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+                네이버 지도
+              </a>
+              <a href="https://map.kakao.com/link/map/%EA%B9%80%EC%B2%9C%EB%85%B8%EC%9D%B8%EC%9A%94%EC%96%91%EC%9B%90,36.121866,128.020425" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-stone-900 text-xs font-semibold transition-colors">
+                카카오맵
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 연락처 및 교통편 안내 -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/80 shadow-sm flex flex-col justify-between gap-6">
+          <div class="space-y-5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-xs font-semibold text-brand-600 uppercase tracking-wider">주소</span>
+                <button id="copyAddressBtn" type="button" class="inline-flex items-center gap-1 text-xs font-medium text-stone-500 hover:text-brand-600 transition-colors">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>주소 복사</span>
+                </button>
+              </div>
+              <p class="text-base font-semibold text-stone-900">경상북도 김천시 대항면 황악로 1530-9</p>
+              <p class="text-xs text-stone-500 mt-0.5">(지번: 대항면 향천리 560)</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 pt-4 border-t border-stone-100">
+              <div>
+                <span class="block text-xs font-semibold text-stone-400 mb-1">대표전화</span>
+                <a href="tel:054-436-6225" class="text-base font-bold text-brand-600 hover:underline">054-436-6225</a>
+              </div>
+              <div>
+                <span class="block text-xs font-semibold text-stone-400 mb-1">팩스</span>
+                <span class="text-base font-medium text-stone-700">054-436-7225</span>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-stone-100">
+              <span class="block text-xs font-semibold text-stone-400 mb-1">이메일</span>
+              <a href="mailto:silver436@hanmail.net" class="text-sm font-medium text-stone-700 hover:text-brand-600">silver436@hanmail.net</a>
+            </div>
+
+            <div class="pt-4 border-t border-stone-100 space-y-3">
+              <div class="flex items-start gap-2.5">
+                <i data-lucide="bus" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
+                <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                  <strong class="text-stone-800">대중교통:</strong> 직지사 방면 11번, 111번 버스 탑승 후 '직지빌라' 정류장 하차 (직지빌라 옆)
+                </p>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <i data-lucide="car" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
+                <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                  <strong class="text-stone-800">자가용:</strong> 직지사 방면 직지 주차장에서 유턴 후 시내 방면으로 500m 우측편
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="bg-stone-900 text-stone-300 py-12 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between gap-8">
+      <div class="space-y-2.5">
+        <div class="flex items-center gap-2 text-white font-bold text-lg">
+          <i data-lucide="leaf" class="w-5 h-5 text-emerald-400"></i>
+          <span>김천노인요양원</span>
+        </div>
+        <p class="text-xs sm:text-sm text-stone-400 leading-relaxed">
+          경상북도 김천시 대항면 황악로 1530-9 | 장기요양기관번호: 14715000009<br />
+          전화: 054-436-6225 | 팩스: 054-436-7225 | 이메일: silver436@hanmail.net
+        </p>
+        <p class="text-xs text-stone-500 pt-1">&copy; 김천노인요양원. All rights reserved.</p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+        <a href="https://blog.naver.com/gimcheon_noin" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-medium transition-colors">
+          <span>네이버 공식 블로그</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+        <button id="openDeployGuideFooter" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-600 text-white text-xs font-medium transition-colors">
+          <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+          <span>GitHub Pages 무료 론칭 가이드</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 모바일 하단 고정 퀵바 -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-3 py-2.5 flex items-center gap-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+    <a href="tel:054-436-6225" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold active:scale-[0.99] transition-transform">
+      <i data-lucide="phone" class="w-4 h-4"></i>
+      <span>전화 상담</span>
+    </a>
+    <a href="#admission" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-stone-100 text-stone-800 text-sm font-semibold active:scale-[0.99] transition-transform">
+      <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+      <span>입소 안내</span>
+    </a>
+  </div>
+
+  <!-- 이미지 크게 보기 모달 -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-stone-950/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="relative max-w-3xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl fade-in">
+      <button id="closeLightboxBtn" type="button" aria-label="닫기" class="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-stone-900/70 hover:bg-stone-900 text-white flex items-center justify-center transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <img id="lightboxImg" src="" alt="" class="w-full max-h-[65vh] object-cover bg-stone-100" />
+      <div class="p-5 sm:p-6">
+        <h3 id="lightboxTitle" class="text-lg font-bold text-stone-900 mb-1"></h3>
+        <p id="lightboxDesc" class="text-sm text-stone-600"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 상담 신청 완료 모달 -->
+  <div id="consultModal" class="hidden fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="consultModalTitle">
+    <div class="max-w-md w-full bg-white rounded-3xl p-6 sm:p-7 shadow-2xl fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+        <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+      </div>
+      <h3 id="consultModalTitle" class="text-xl font-bold text-stone-900 mb-2">상담 신청 내용이 준비되었습니다</h3>
+      <p class="text-sm text-stone-600 leading-relaxed mb-4">
+        현재 초안 화면에서는 입력하신 내용을 아래처럼 확인하실 수 있습니다. 실제 GitHub Pages 배포 시에는 무료 폼 서비스(Formspree 등)를 연결하거나 전화/이메일로 바로 접수되도록 연동할 수 있습니다.
+      </p>
+      <div id="consultSummaryBox" class="bg-warm-50 rounded-2xl p-4 text-xs sm:text-sm text-stone-700 space-y-1.5 border border-stone-200/80 mb-5"></div>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <a href="tel:054-436-6225" class="flex-1 inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition-colors">
+          <i data-lucide="phone" class="w-4 h-4"></i>
+          <span>전화 바로 연결</span>
+        </a>
+        <button id="closeConsultModalBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-sm font-semibold transition-colors">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Pages 무료 배포 가이드 모달 -->
+  <div id="deployModal" class="hidden fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="deployModalTitle">
+    <div class="max-w-lg w-full bg-white rounded-3xl p-6 sm:p-7 shadow-2xl max-h-[88vh] overflow-y-auto fade-in">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <span class="text-xs font-semibold text-brand-600 uppercase tracking-wider">FREE HOSTING GUIDE</span>
+          <h3 id="deployModalTitle" class="text-xl font-bold text-stone-900 mt-0.5">GitHub Pages 무료 론칭 방법</h3>
+        </div>
+        <button id="closeDeployModalBtn" type="button" aria-label="닫기" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <ol class="space-y-4 text-sm text-stone-700">
+        <li class="bg-warm-50 p-4 rounded-2xl border border-stone-200/70">
+          <p class="font-bold text-stone-900 mb-1">1. GitHub 저장소(Repository) 만들기</p>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">GitHub에 로그인 후 새 저장소를 <strong class="text-stone-900">Public(공개)</strong>으로 생성합니다. (예: <code class="bg-white px-1.5 py-0.5 rounded border border-stone-200 text-xs">gimcheon-care</code>)</p>
+        </li>
+        <li class="bg-warm-50 p-4 rounded-2xl border border-stone-200/70">
+          <p class="font-bold text-stone-900 mb-1">2. 홈페이지 파일과 배너 영상 올리기</p>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+            이 파일의 이름을 <code class="bg-white px-1.5 py-0.5 rounded border border-stone-200 text-xs">index.html</code>로 저장해 업로드하고, 같은 저장소 안에 <code class="bg-white px-1.5 py-0.5 rounded border border-stone-200 text-xs">동영상/홍보영상.mp4</code> (또는 같은 위치에 <code class="bg-white px-1.5 py-0.5 rounded border border-stone-200 text-xs">홍보영상.mp4</code>) 파일을 함께 올려주세요.
+          </p>
+          <p class="text-xs text-brand-700 mt-1.5 font-medium">※ 팁: 모바일에서도 빠르게 열리도록 영상 용량은 15~20MB 이하(MP4, H.264)로 압축해 올리시면 좋습니다.</p>
+        </li>
+        <li class="bg-warm-50 p-4 rounded-2xl border border-stone-200/70">
+          <p class="font-bold text-stone-900 mb-1">3. GitHub Pages 켜기 (무료 주소 발급)</p>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">저장소의 <strong>Settings &gt; Pages</strong> 메뉴에서 Branch를 <strong>main / (root)</strong>로 선택 후 Save를 누르면 1~2분 뒤 무료 홈페이지 주소가 생성됩니다.</p>
+        </li>
+      </ol>
+
+      <div class="mt-6 flex justify-end">
+        <button id="confirmDeployModalBtn" type="button" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition-colors">
+          확인했습니다
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-stone-900 text-white text-xs sm:text-sm font-medium shadow-lg"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+
+      // 토스트 유틸
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, 2800);
+      }
+
+      // 모바일 메뉴 토글
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      const menuIconOpen = document.getElementById('menuIconOpen');
+      const menuIconClose = document.getElementById('menuIconClose');
+
+      function setMobileMenu(open) {
+        mobileMenu.classList.toggle('hidden', !open);
+        menuIconOpen.classList.toggle('hidden', open);
+        menuIconClose.classList.toggle('hidden', !open);
+        mobileMenuBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      mobileMenuBtn.addEventListener('click', () => {
+        const isClosed = mobileMenu.classList.contains('hidden');
+        setMobileMenu(isClosed);
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => setMobileMenu(false));
+      });
+
+      // 히어로 배너 영상 자동 감지 및 로컬 영상 미리보기
+      const heroVideo = document.getElementById('heroVideo');
+      const heroFallbackImg = document.getElementById('heroFallbackImg');
+      const videoFileInput = document.getElementById('videoFileInput');
+      const selectVideoBtn = document.getElementById('selectVideoBtn');
+      const selectVideoLabel = document.getElementById('selectVideoLabel');
+      const toggleVideoPlayBtn = document.getElementById('toggleVideoPlayBtn');
+      const resetVideoBtn = document.getElementById('resetVideoBtn');
+      const videoPauseIcon = document.getElementById('videoPauseIcon');
+      const videoPlayIcon = document.getElementById('videoPlayIcon');
+      const videoPlayLabel = document.getElementById('videoPlayLabel');
+      let currentObjectUrl = null;
+
+      function activateVideoUI(isCustom) {
+        heroVideo.classList.remove('hidden');
+        heroFallbackImg.classList.add('opacity-0');
+        toggleVideoPlayBtn.classList.remove('hidden');
+        if (isCustom) {
+          resetVideoBtn.classList.remove('hidden');
+        }
+      }
+
+      // GitHub Pages 배포 또는 PC 로컬 실행 시 동영상/홍보영상.mp4 (없으면 홍보영상.mp4) 자동 재생
+      const defaultVideoCandidates = [encodeURI('동영상/홍보영상.mp4'), encodeURI('홍보영상.mp4')];
+      let candidateIndex = 0;
+
+      heroVideo.addEventListener('loadeddata', () => {
+        if (heroVideo.readyState >= 2) {
+          activateVideoUI(Boolean(currentObjectUrl));
+        }
+      });
+
+      heroVideo.addEventListener('error', () => {
+        if (!currentObjectUrl && candidateIndex + 1 < defaultVideoCandidates.length) {
+          candidateIndex += 1;
+          heroVideo.src = defaultVideoCandidates[candidateIndex];
+          heroVideo.load();
+        }
+      });
+
+      heroVideo.src = defaultVideoCandidates[0];
+      heroVideo.load();
+
+      selectVideoBtn.addEventListener('click', () => {
+        videoFileInput.click();
+      });
+
+      videoFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (currentObjectUrl) {
+          URL.revokeObjectURL(currentObjectUrl);
+        }
+        currentObjectUrl = URL.createObjectURL(file);
+        heroVideo.src = currentObjectUrl;
+        heroVideo.load();
+        heroVideo.play().then(() => {
+          activateVideoUI(true);
+          videoPauseIcon.classList.remove('hidden');
+          videoPlayIcon.classList.add('hidden');
+          videoPlayLabel.textContent = '일시정지';
+          selectVideoLabel.textContent = '다른 영상 선택';
+          showToast(`배너 영상 미리보기 적용됨: ${file.name}`);
+        }).catch(() => {
+          showToast('영상을 재생할 수 없습니다. MP4(H.264) 파일을 권장합니다.');
+        });
+      });
+
+      toggleVideoPlayBtn.addEventListener('click', () => {
+        if (heroVideo.paused) {
+          heroVideo.play();
+          videoPauseIcon.classList.remove('hidden');
+          videoPlayIcon.classList.add('hidden');
+          videoPlayLabel.textContent = '일시정지';
+        } else {
+          heroVideo.pause();
+          videoPauseIcon.classList.add('hidden');
+          videoPlayIcon.classList.remove('hidden');
+          videoPlayLabel.textContent = '재생';
+        }
+      });
+
+      resetVideoBtn.addEventListener('click', () => {
+        if (currentObjectUrl) {
+          URL.revokeObjectURL(currentObjectUrl);
+          currentObjectUrl = null;
+        }
+        heroVideo.pause();
+        heroVideo.classList.add('hidden');
+        heroFallbackImg.classList.remove('opacity-0');
+        toggleVideoPlayBtn.classList.add('hidden');
+        resetVideoBtn.classList.add('hidden');
+        selectVideoLabel.textContent = '홍보영상.mp4 불러와 미리보기';
+        videoFileInput.value = '';
+        showToast('기본 배너 배경으로 복원되었습니다.');
+      });
+
+      // 돌봄 서비스 탭 데이터 및 렌더링
+      const serviceData = {
+        care: {
+          badge: 'DAILY CARE',
+          title: '24시간 세심한 생활 돌봄',
+          desc: '전문 요양보호사가 어르신의 일상 전반을 안전하게 동행하며, 편안하고 존중받는 생활 환경을 유지합니다.',
+          items: [
+            { title: '개인 위생 및 청결 관리', detail: '목욕, 구강 관리, 의복 교체 및 쾌적한 침구 위생 유지' },
+            { title: '안전한 이동 및 체위 변경', detail: '낙상 예방 동선 관리 및 와상 어르신 욕창 예방 케어' },
+            { title: '정서적 교감 및 가족 소통', detail: '어르신 일상 안부 공유 및 편안한 면회 환경 지원' }
+          ]
+        },
+        medical: {
+          badge: 'HEALTH & NURSING',
+          title: '체계적인 건강·간호 관리',
+          desc: '매일 어르신의 건강 지표를 꼼꼼히 확인하고, 협약 의료기관과의 긴밀한 연계로 신속히 대응합니다.',
+          items: [
+            { title: '매일 활력징후 체크', detail: '혈압, 맥박, 체온, 혈당 등 일일 건강 상태 기록 관리' },
+            { title: '정확한 투약 관리', detail: '처방전 기준 시간별 복약 지도 및 약물 이상 반응 관찰' },
+            { title: '촉탁의 진료 및 병원 연계', detail: '정기 건강 상담 및 응급 상황 시 인근 의료기관 신속 이송' }
+          ]
+        },
+        program: {
+          badge: 'REHAB & COGNITIVE',
+          title: '활기찬 재활·인지 프로그램',
+          desc: '어르신의 잔존 기능을 유지하고 일상에 작은 즐거움을 더할 수 있도록 다양한 맞춤 프로그램을 진행합니다.',
+          items: [
+            { title: '치매 예방 인지 활동', detail: '회상 요법, 퍼즐, 글쓰기·색칠 등 두뇌 자극 프로그램' },
+            { title: '신체 기능 회복 운동', detail: '가벼운 관절 스트레칭, 실버 체조, 실내외 보행 연습' },
+            { title: '계절·여가 문화 활동', detail: '원예 가꾸기, 음악 감상, 명절 및 생신 축하 행사' }
+          ]
+        },
+        meal: {
+          badge: 'NUTRITION',
+          title: '어르신 맞춤 균형 영양식단',
+          desc: '신선한 제철 식재료를 바탕으로 어르신의 소화력과 저작 능력에 맞춘 따뜻하고 정갈한 식사를 제공합니다.',
+          items: [
+            { title: '저작·연하 단계별 조리', detail: '일반식, 다진식, 죽식 등 어르신 상태에 맞춘 개별 배식' },
+            { title: '건강한 저염·균형 식단', detail: '당뇨·고혈압 등 만성질환을 고려한 영양 균형 설계' },
+            { title: '제철 간식 및 수분 보충', detail: '오전·오후 영양 간식과 충분한 수분 섭취 세심 관리' }
+          ]
+        }
+      };
+
+      const serviceDetailCard = document.getElementById('serviceDetailCard');
+      const serviceTabBtns = document.querySelectorAll('.service-tab-btn');
+
+      function renderServiceTab(key) {
+        const data = serviceData[key];
+        if (!data) return;
+        serviceTabBtns.forEach((btn) => {
+          const active = btn.dataset.serviceTab === key;
+          btn.setAttribute('aria-selected', String(active));
+          if (active) {
+            btn.className = 'service-tab-btn px-4 sm:px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-brand-600 text-white shadow-sm';
+          } else {
+            btn.className = 'service-tab-btn px-4 sm:px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-white text-stone-600 border border-stone-200 hover:border-brand-500 hover:text-brand-600';
+          }
+        });
+
+        serviceDetailCard.innerHTML = `
+          <div class="grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-5">
+              <span class="inline-block text-xs font-semibold tracking-widest uppercase text-brand-600 mb-2">${data.badge}</span>
+              <h3 class="text-2xl font-bold text-stone-900 mb-3">${data.title}</h3>
+              <p class="text-stone-600 text-sm sm:text-base leading-relaxed">${data.desc}</p>
+            </div>
+            <div class="lg:col-span-7 grid gap-3.5">
+              ${data.items.map((item) => `
+                <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-warm-50 border border-stone-200/70">
+                  <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✓</span>
+                  <div>
+                    <h4 class="font-bold text-stone-900 text-sm sm:text-base mb-0.5">${item.title}</h4>
+                    <p class="text-xs sm:text-sm text-stone-600">${item.detail}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      serviceTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => renderServiceTab(btn.dataset.serviceTab));
+      });
+      renderServiceTab('care');
+
+      // 갤러리 라이트박스 모달
+      const lightboxModal = document.getElementById('lightboxModal');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxTitle = document.getElementById('lightboxTitle');
+      const lightboxDesc = document.getElementById('lightboxDesc');
+      const closeLightboxBtn = document.getElementById('closeLightboxBtn');
+
+      document.querySelectorAll('.gallery-trigger').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          const img = trigger.querySelector('img');
+          lightboxImg.src = img.src;
+          lightboxImg.alt = trigger.dataset.title || '';
+          lightboxTitle.textContent = trigger.dataset.title || '';
+          lightboxDesc.textContent = trigger.dataset.desc || '';
+          lightboxModal.classList.remove('hidden');
+        });
+      });
+
+      closeLightboxBtn.addEventListener('click', () => lightboxModal.classList.add('hidden'));
+      lightboxModal.addEventListener('click', (e) => {
+        if (e.target === lightboxModal) lightboxModal.classList.add('hidden');
+      });
+
+      // 입소 상담 폼 처리
+      const consultForm = document.getElementById('consultForm');
+      const formErrorMsg = document.getElementById('formErrorMsg');
+      const consultModal = document.getElementById('consultModal');
+      const consultSummaryBox = document.getElementById('consultSummaryBox');
+      const closeConsultModalBtn = document.getElementById('closeConsultModalBtn');
+
+      consultForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('guardianName').value.trim();
+        const phone = document.getElementById('guardianPhone').value.trim();
+        const grade = document.getElementById('careGrade').value;
+        const type = document.getElementById('consultType').value;
+        const message = document.getElementById('consultMessage').value.trim();
+
+        if (!name || !phone) {
+          formErrorMsg.textContent = '보호자 성함과 연락처를 입력해 주세요.';
+          formErrorMsg.classList.remove('hidden');
+          return;
+        }
+        formErrorMsg.classList.add('hidden');
+
+        consultSummaryBox.innerHTML = `
+          <div><strong class="text-stone-900">보호자 성함:</strong> ${name.replace(/</g, '&lt;')}</div>
+          <div><strong class="text-stone-900">연락처:</strong> ${phone.replace(/</g, '&lt;')}</div>
+          <div><strong class="text-stone-900">어르신 등급:</strong> ${grade}</div>
+          <div><strong class="text-stone-900">상담 방식:</strong> ${type}</div>
+          ${message ? `<div><strong class="text-stone-900">문의 내용:</strong> ${message.replace(/</g, '&lt;')}</div>` : ''}
+        `;
+        consultModal.classList.remove('hidden');
+        consultForm.reset();
+      });
+
+      closeConsultModalBtn.addEventListener('click', () => consultModal.classList.add('hidden'));
+      consultModal.addEventListener('click', (e) => {
+        if (e.target === consultModal) consultModal.classList.add('hidden');
+      });
+
+      // 주소 복사
+      const copyAddressBtn = document.getElementById('copyAddressBtn');
+      copyAddressBtn.addEventListener('click', () => {
+        const addressText = '경상북도 김천시 대항면 황악로 1530-9';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(addressText).then(() => {
+            showToast('주소가 클립보드에 복사되었습니다.');
+          }).catch(() => fallbackCopy(addressText));
+        } else {
+          fallbackCopy(addressText);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('주소가 클립보드에 복사되었습니다.');
+        } catch (err) {
+          showToast('주소 복사에 실패했습니다.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // GitHub Pages 배포 가이드 모달
+      const deployModal = document.getElementById('deployModal');
+      const openDeployTriggers = [
+        document.getElementById('openDeployGuideHeader'),
+        document.getElementById('openDeployGuideMobile'),
+        document.getElementById('openDeployGuideFooter')
+      ];
+      const closeDeployModalBtn = document.getElementById('closeDeployModalBtn');
+      const confirmDeployModalBtn = document.getElementById('confirmDeployModalBtn');
+
+      openDeployTriggers.forEach((btn) => {
+        if (btn) {
+          btn.addEventListener('click', () => {
+            setMobileMenu(false);
+            deployModal.classList.remove('hidden');
+          });
+        }
+      });
+      closeDeployModalBtn.addEventListener('click', () => deployModal.classList.add('hidden'));
+      confirmDeployModalBtn.addEventListener('click', () => deployModal.classList.add('hidden'));
+      deployModal.addEventListener('click', (e) => {
+        if (e.target === deployModal) deployModal.classList.add('hidden');
+      });
+
+      // ESC 키로 열린 모달 닫기
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          lightboxModal.classList.add('hidden');
+          consultModal.classList.add('hidden');
+          deployModal.classList.add('hidden');
+          setMobileMenu(false);
+        }
+      });
+
+      // Leaflet 지도 초기화 (김천노인요양원 실제 좌표)
+      const mapEl = document.getElementById('locationMap');
+      if (window.L && mapEl) {
+        const lat = 36.121866;
+        const lng = 128.020425;
+        const map = window.L.map('locationMap', { scrollWheelZoom: false }).setView([lat, lng], 15);
+        window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri',
+          maxZoom: 18
+        }).addTo(map);
+        window.L.marker([lat, lng])
+          .addTo(map)
+          .bindPopup('<strong>김천노인요양원</strong><br/>경북 김천시 대항면 황악로 1530-9')
+          .openPopup();
+      }
+    });
+  </script>
+</body>
+</html>
